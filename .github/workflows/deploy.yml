@@ -1,4 +1,4 @@
-name: Validate and deploy Calm Mind to Vercel
+name: Validate and deploy Calm Mind to Netlify
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vercel-production
+  group: netlify-production
   cancel-in-progress: false
 
 jobs:
@@ -40,16 +40,32 @@ jobs:
         run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('sitemap.xml')"
 
   deploy:
-    name: Deploy to Vercel
+    name: Deploy to Netlify
     runs-on: ubuntu-latest
     needs: validate
     env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Verify Netlify secrets
+        shell: bash
+        run: |
+          missing=false
+          if [ -z "${NETLIFY_AUTH_TOKEN:-}" ]; then
+            echo "::error::NETLIFY_AUTH_TOKEN is not configured in GitHub Actions secrets."
+            missing=true
+          fi
+          if [ -z "${NETLIFY_SITE_ID:-}" ]; then
+            echo "::error::NETLIFY_SITE_ID is not configured in GitHub Actions secrets."
+            missing=true
+          fi
+          if [ "$missing" = true ]; then
+            echo "Add NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -63,14 +79,12 @@ jobs:
       - name: Build Tailwind CSS
         run: npm run build
 
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+      - name: Prepare static site
+        run: |
+          mkdir -p dist/assets dist/scripts
+          cp index.html robots.txt sitemap.xml dist/
+          cp -R assets/. dist/assets/
+          cp scripts/widget.js dist/scripts/
 
-      - name: Pull Vercel project settings
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      - name: Build Vercel project
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
-      - name: Deploy Vercel project
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Deploy to Netlify
+        run: npx netlify deploy --dir=dist --site="$NETLIFY_SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --prod --no-build
