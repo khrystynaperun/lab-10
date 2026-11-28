@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khrystynaperun.github.io/lab-10/sitemap.xml

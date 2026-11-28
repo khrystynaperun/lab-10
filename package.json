@@ -1,0 +1,10 @@
+{
+  "name": "calm-mind-static",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.cjs -i ./styles/tailwind.css -o ./assets/site.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

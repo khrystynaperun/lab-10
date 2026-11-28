@@ -34,8 +34,9 @@ class SiteParser(HTMLParser):
 
 
 html_path = ROOT / "index.html"
+html_content = html_path.read_text(encoding="utf-8")
 parser = SiteParser()
-parser.feed(html_path.read_text(encoding="utf-8"))
+parser.feed(html_content)
 parser.close()
 
 errors = []
@@ -57,6 +58,29 @@ if "typed-text" not in parser.ids:
 
 if not (ROOT / "assets" / "Logo.png").is_file():
     errors.append("The site logo is missing")
+
+if not (ROOT / "assets" / "site.css").is_file():
+    errors.append("The compiled Tailwind stylesheet is missing")
+
+if "cdn.tailwindcss.com" in html_content:
+    errors.append("The Tailwind Play CDN must not be used in production")
+
+required_seo_tags = (
+    'rel="canonical"',
+    'property="og:title"',
+    'property="og:description"',
+    'property="og:url"',
+    'property="og:image"',
+)
+for seo_tag in required_seo_tags:
+    if seo_tag not in html_content:
+        errors.append(f"Missing SEO metadata: {seo_tag}")
+
+if not (ROOT / "robots.txt").is_file():
+    errors.append("The robots.txt file is missing")
+
+if not (ROOT / "sitemap.xml").is_file():
+    errors.append("The sitemap.xml file is missing")
 
 if errors:
     raise SystemExit("\n".join(errors))

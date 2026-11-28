@@ -103,10 +103,9 @@
       return `${seconds} секунд`;
     }
 
-    function setToggleButton(label, iconClass, pressed) {
+    function setToggleButton(label, iconClass) {
       timerToggleLabel.textContent = label;
       timerToggleIcon.className = iconClass;
-      timerToggle.setAttribute("aria-pressed", String(pressed));
       timerToggle.disabled = false;
     }
 
@@ -352,7 +351,7 @@
       timerStatus.textContent = "Вправа триває. Можеш натиснути «Пауза» будь-коли.";
       setToggleButton("Пауза", "fa-solid fa-pause", true);
       updateTimerDisplay();
-      timerInterval = window.setInterval(updateTimerDisplay, 250);
+      timerInterval = window.setInterval(updateTimerDisplay, 1000);
     }
 
     function pauseTimer() {
@@ -371,7 +370,7 @@
       timerStatus.textContent = "Вправа триває. Можеш натиснути «Пауза» будь-коли.";
       setToggleButton("Пауза", "fa-solid fa-pause", true);
       updateTimerDisplay();
-      timerInterval = window.setInterval(updateTimerDisplay, 250);
+      timerInterval = window.setInterval(updateTimerDisplay, 1000);
     }
 
     function resetTimer() {
@@ -416,7 +415,6 @@
 
     fields.forEach(({ input }) => {
       input.addEventListener("input", handleSettingsChange);
-      input.addEventListener("change", handleSettingsChange);
     });
 
     timerToggle.addEventListener("click", () => {
